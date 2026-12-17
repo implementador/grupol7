@@ -1,7 +1,7 @@
 {
     "name": "Product XLSX Export",
     "summary": "Generacion y descarga del catalogo completo de productos",
-    "version": "16.0.1.5.0",
+    "version": "16.0.1.5.1",
     "category": "Inventory/Inventory",
     "author": "Grupo Linea 7",
     "license": "LGPL-3",
