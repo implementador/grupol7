@@ -155,6 +155,41 @@ class ProductExportXlsxBDD(models.Model):
         scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
         return scored[0][2]
 
+    def _bdd_find_precio_lista(self):
+        Pricelist = (
+            self.env["product.pricelist"]
+            .sudo()
+            .with_context(active_test=False)
+        )
+
+        pricelists = Pricelist.search([
+            ("name", "=", "PRECIO LISTA"),
+            ("active", "=", True),
+            ("company_id", "=", False),
+        ])
+
+        if len(pricelists) != 1:
+            raise UserError(
+                _("Se requiere exactamente una lista activa y "
+                  "compartida llamada PRECIO LISTA. IDs: %s")
+                % pricelists.ids
+            )
+
+        return pricelists
+
+    def _bdd_export_products(self):
+        """Solo productos y plantillas activos en el BDD comercial."""
+        Product = self.env["product.product"].sudo().with_context(
+            active_test=False
+        )
+        return Product.search(
+            [
+                ("active", "=", True),
+                ("product_tmpl_id.active", "=", True),
+            ],
+            order="id",
+        )
+
     def _bdd_category_maps(self):
         Category = self.env["product.category"].sudo().with_context(active_test=False)
         rows = Category.search([]).read(["name", "parent_id"])
@@ -200,7 +235,7 @@ class ProductExportXlsxBDD(models.Model):
 
         Product = self.env["product.product"].sudo().with_context(active_test=False)
         Template = self.env["product.template"].sudo().with_context(active_test=False)
-        products_all = Product.search([], order="id")
+        products_all = self._bdd_export_products()
         product_ids = products_all.ids
         total = len(product_ids)
         if not total:
@@ -211,11 +246,7 @@ class ProductExportXlsxBDD(models.Model):
             "intertienda", aliases=("inter tienda", "precio intertienda")
         )
         mayoreo = self._bdd_find_pricelist("mayoreo", aliases=("precio mayoreo",))
-        lista = self._bdd_find_pricelist(
-            "lista",
-            aliases=("precio lista",),
-            exclude=("intertienda", "mayoreo", "publico", "public"),
-        )
+        lista = self._bdd_find_precio_lista()
         pricelists = {
             "intertienda": intertienda,
             "mayoreo": mayoreo,

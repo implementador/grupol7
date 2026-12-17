@@ -207,10 +207,7 @@ class ProductExportXlsxBDDFix(models.Model):
             .with_context(active_test=False)
         )
 
-        products = Product.search(
-            [],
-            order="id",
-        )
+        products = self._bdd_export_products()
 
         if worksheet.max_row - 1 != len(products):
             raise ValueError(
@@ -230,9 +227,7 @@ class ProductExportXlsxBDDFix(models.Model):
             "PRECIO MAYOREO"
         )
 
-        lista = self._bdd_fix_find_pricelist(
-            "PRECIO LISTA"
-        )
+        lista = self._bdd_find_precio_lista()
 
         _logger.info(
             "BDD V2.1 listas: Intertienda=%s Mayoreo=%s Lista=%s",
